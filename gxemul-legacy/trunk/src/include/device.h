@@ -28,31 +28,33 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: device.h,v 1.2 2005-02-22 12:56:22 debug Exp $
+ *  $Id: device.h,v 1.3 2005-02-22 13:23:44 debug Exp $
  *
  *  Device registry.  (See device.c for more info.)
  */
 
 #include "misc.h"
 
-struct memory;
+struct machine;
 
 struct devinit {
-	struct memory	*mem;
+	struct machine	*machine;
 	char		*name;
 };
 
 struct device_entry {
 	char		*name;
+	int		(*initf)(struct devinit *);
 };
 
 /*  autodev.c: (built automatically in the devices/ directory):  */
 void autodev_init(void);
 
 /*  device.c:  */
-int device_register(char *name);
+int device_register(char *name, int (*initf)(struct devinit *));
 struct device_entry *device_lookup(char *name);
 int device_unregister(char *name);
+void device_add(struct machine *machine, char *name);
 void device_dumplist(void);
 void device_init(void);
 
