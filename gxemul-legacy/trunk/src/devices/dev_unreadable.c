@@ -25,20 +25,20 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_unreadable.c,v 1.8 2005-02-11 09:53:48 debug Exp $
+ *  $Id: dev_unreadable.c,v 1.9 2005-02-25 06:14:30 debug Exp $
  *  
- *  A dummy device which returns memory read errors (unreadable),
- *  a device which returns random data (random), and a device which
- *  returns zeros on read (zero).
+ *  A simple device which returns an error for all accesses (both reads and
+ *  writes).
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "device.h"
+#include "machine.h"
 #include "memory.h"
 #include "misc.h"
-#include "devices.h"
 
 
 /*
@@ -53,69 +53,14 @@ int dev_unreadable_access(struct cpu *cpu, struct memory *mem,
 
 
 /*
- *  dev_random_access():
- *
- *  Returns 1 if ok, 0 on error.
+ *  devinit_unreadable():
  */
-int dev_random_access(struct cpu *cpu, struct memory *mem,
-	uint64_t relative_addr, unsigned char *data, size_t len,
-	int writeflag, void *extra)
+int devinit_unreadable(struct devinit *devinit)
 {
-	if (writeflag == MEM_READ) {
-		int i;
-		for (i=0; i<len; i++)
-			data[i] = random();
-	}
-
-	return 1;
-}
-
-
-/*
- *  dev_zero_access():
- *
- *  Returns 1 if ok, 0 on error.
- */
-int dev_zero_access(struct cpu *cpu, struct memory *mem,
-	uint64_t relative_addr, unsigned char *data, size_t len,
-	int writeflag, void *extra)
-{
-	if (writeflag == MEM_READ) {
-		int i;
-		for (i=0; i<len; i++)
-			data[i] = 0;
-	}
-
-	return 1;
-}
-
-
-/*
- *  dev_unreadable_init():
- */
-void dev_unreadable_init(struct memory *mem, uint64_t baseaddr, uint64_t len)
-{
-	memory_device_register(mem, "unreadable", baseaddr, len,
+	memory_device_register(devinit->machine->memory,
+	    devinit->name, devinit->addr, devinit->len,
 	    dev_unreadable_access, NULL, MEM_DEFAULT, NULL);
-}
 
-
-/*
- *  dev_random_init():
- */
-void dev_random_init(struct memory *mem, uint64_t baseaddr, uint64_t len)
-{
-	memory_device_register(mem, "random", baseaddr, len, dev_random_access,
-	    NULL, MEM_DEFAULT, NULL);
-}
-
-
-/*
- *  dev_zero_init():
- */
-void dev_zero_init(struct memory *mem, uint64_t baseaddr, uint64_t len)
-{
-	memory_device_register(mem, "zero", baseaddr, len, dev_zero_access,
-	    NULL, MEM_DEFAULT, NULL);
+	return 1;
 }
 
