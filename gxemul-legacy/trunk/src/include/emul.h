@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: emul.h,v 1.28 2005-01-24 16:02:29 debug Exp $
+ *  $Id: emul.h,v 1.29 2005-01-26 08:22:57 debug Exp $
  */
 
 #include "misc.h"
@@ -39,6 +39,7 @@ struct net;
 struct emul {
 	int		verbose;
 	int		single_step;
+	int		force_debugger_at_exit;
 
 	struct net	*net;
 
