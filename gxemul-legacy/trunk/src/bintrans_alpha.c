@@ -23,9 +23,9 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: bintrans_alpha.c,v 1.4 2004-06-27 01:08:53 debug Exp $
+ *  $Id: bintrans_alpha.c,v 1.5 2004-07-02 14:34:31 debug Exp $
  *
- *  Alpha specific code for binary translation.
+ *  Alpha specific code for dynamic binary translation.
  *
  *  See bintrans.c for more information.  Included from bintrans.c.
  */
