@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_urisc.h,v 1.2 2005-03-01 08:23:53 debug Exp $
+ *  $Id: cpu_urisc.h,v 1.3 2005-03-01 09:35:38 debug Exp $
  */
 
 #include "misc.h"
@@ -38,6 +38,8 @@ struct cpu_family;
 
 struct urisc_cpu {
 	int		wordlen;
+	int		acc_in_mem;
+	int		halt_on_zero;
 
 	uint64_t	acc;
 };
