@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: emul.h,v 1.29 2005-01-26 08:22:57 debug Exp $
+ *  $Id: emul.h,v 1.30 2005-01-26 09:26:46 debug Exp $
  */
 
 #include "misc.h"
@@ -47,6 +47,7 @@ struct emul {
 	struct machine	**machines;
 };
 
+
 /*  emul.c:  */
 struct emul *emul_new(void);
 struct machine *emul_add_machine(struct emul *e, char *name);
@@ -54,6 +55,10 @@ void emul_dumpinfo(struct emul *e);
 void emul_simple_init(struct emul *emul);
 struct emul *emul_create_from_configfile(char *fname);
 void emul_run(struct emul **emuls, int n_emuls);
+
+
+/*  emul_parse.c:  */
+void emul_parse_config(struct emul *e, FILE *f);
 
 
 #endif	/*  EMUL_H  */
