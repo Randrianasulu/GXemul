@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_hppa.h,v 1.2 2005-03-09 17:11:03 debug Exp $
+ *  $Id: cpu_hppa.h,v 1.3 2005-03-09 17:13:37 debug Exp $
  */
 
 #include "misc.h"
@@ -67,6 +67,7 @@ struct hppa_cpu {
 	((((x) >> 14) & 3) << 7) |		\
 	((((x) >> 16) & 0x1f) << 2) |		\
 	(((x) >> 12) & 3)			)
+
 
 /*  cpu_hppa.c:  */
 int hppa_memory_rw(struct cpu *cpu, struct memory *mem, uint64_t vaddr,
