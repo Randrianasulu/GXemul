@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_ppc.c,v 1.1 2005-01-30 13:14:13 debug Exp $
+ *  $Id: cpu_ppc.c,v 1.2 2005-01-30 14:06:44 debug Exp $
  *
  *  PowerPC/POWER CPU emulation.
  *
@@ -35,4 +35,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "misc.h"
+
+
+/*
+ *  ppc_cpu_list_available_types():
+ *
+ *  Print a list of available PPC CPU types.
+ */
+void ppc_cpu_list_available_types(void)
+{
+	debug("TODO\n");
+}
 
