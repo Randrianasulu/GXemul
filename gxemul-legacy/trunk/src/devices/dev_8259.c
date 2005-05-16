@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_8259.c,v 1.1 2005-05-15 22:44:41 debug Exp $
+ *  $Id: dev_8259.c,v 1.2 2005-05-16 02:15:52 debug Exp $
  *  
  *  8259 Programmable Interrupt Controller.
  *
@@ -59,21 +59,59 @@ int dev_8259_access(struct cpu *cpu, struct memory *mem,
 {
 	struct pic8259_data *d = (struct pic8259_data *) extra;
 	uint64_t idata = 0, odata = 0;
-	int regnr;
 
 	idata = memory_readmax64(cpu, data, len);
-	regnr = relative_addr / sizeof(uint32_t);
 
-	switch (regnr) {
+	switch (relative_addr) {
+	case 0x00:
+		if (writeflag == MEM_WRITE) {
+			switch (idata) {
+			case 0x0a:
+				d->current_command = 0x0a;
+				break;
+			case 0x0b:
+				d->current_command = 0x0b;
+				break;
+			case 0x20:	/*  End Of Interrupt  */
+				d->isr = 0;
+				break;
+			default:
+				fatal("[ 8259: unimplemented command 0x%02x"
+				    " ]\n", idata);
+				cpu->running = 0;
+			}
+		} else {
+			switch (d->current_command) {
+			case 0x0a:
+				odata = d->irr;
+				break;
+			case 0x0b:
+				odata = d->isr;
+				break;
+			default:
+				fatal("[ 8259: unimplemented command 0x%02x"
+				    " while reading ]\n", d->current_command);
+				cpu->running = 0;
+			}
+		}
+		break;
+	case 0x01:
+		if (writeflag == MEM_WRITE) {
+			d->ier = idata;
+			/*  Recalculate interrupt assertions:  */
+			cpu_interrupt(cpu, 16);
+		} else {
+			odata = d->ier;
+		}
+		break;
 	default:
 		if (writeflag == MEM_WRITE) {
 			fatal("[ 8259: unimplemented write to address 0x%x"
-			    " (regnr %i), data=0x%02x ]\n",
-			    (int)relative_addr, regnr, (int)idata);
+			    " data=0x%02x ]\n", (int)relative_addr, (int)idata);
 			cpu->running = 0;
 		} else {
 			fatal("[ 8259: unimplemented read from address 0x%x "
-			    "(regnr %i) ]\n", (int)relative_addr, regnr);
+			    "]\n", (int)relative_addr);
 			cpu->running = 0;
 		}
 	}
