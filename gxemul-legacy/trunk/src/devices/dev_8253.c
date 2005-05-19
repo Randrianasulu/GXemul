@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_8253.c,v 1.2 2005-05-18 13:31:29 debug Exp $
+ *  $Id: dev_8253.c,v 1.3 2005-05-19 13:59:07 debug Exp $
  *  
  *  8253/8254 Programmable Interval Timer.
  *
@@ -43,7 +43,6 @@
 #include "machine.h"
 #include "memory.h"
 #include "misc.h"
-#include "net.h"
 
 
 #define	DEV_8253_LENGTH		4
