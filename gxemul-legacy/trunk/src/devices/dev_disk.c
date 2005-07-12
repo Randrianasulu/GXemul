@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_disk.c,v 1.1 2005-06-30 22:45:27 debug Exp $
+ *  $Id: dev_disk.c,v 1.2 2005-07-12 08:49:13 debug Exp $
  *
  *  Basic "Disk" device. This is a simple test device which can be used to
  *  read and write data from disk devices.
@@ -37,14 +37,13 @@
 
 #include "cpu.h"
 #include "device.h"
+#include "devices.h"
 #include "diskimage.h"
 #include "emul.h"
 #include "machine.h"
 #include "memory.h"
 #include "misc.h"
 
-
-#define	DEV_DISK_LEN		1024
 
 struct disk_data {
 	int64_t		offset;
@@ -146,7 +145,7 @@ int devinit_disk(struct devinit *devinit)
 	memset(d, 0, sizeof(struct disk_data));
 
 	memory_device_register(devinit->machine->memory, devinit->name,
-	    devinit->addr, DEV_DISK_LEN, dev_disk_access, (void *)d,
+	    devinit->addr, DEV_DISK_LENGTH, dev_disk_access, (void *)d,
 	    MEM_DEFAULT, NULL);
 
 	return 1;
