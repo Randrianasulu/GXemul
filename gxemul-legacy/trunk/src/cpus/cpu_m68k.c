@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_m68k.c,v 1.2 2005-09-07 07:41:30 debug Exp $
+ *  $Id: cpu_m68k.c,v 1.3 2005-09-17 17:14:27 debug Exp $
  *
  *  Motorola 68K CPU emulation.
  */
@@ -40,6 +40,7 @@
 #include "memory.h"
 #include "misc.h"
 #include "symbol.h"
+
 
 #define	DYNTRANS_32
 #define	DYNTRANS_VARIABLE_INSTRUCTION_LENGTH

@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_m68k_instr.c,v 1.1 2005-08-29 14:36:41 debug Exp $
+ *  $Id: cpu_m68k_instr.c,v 1.2 2005-09-17 17:14:27 debug Exp $
  *
  *  Motorola 68K instructions.
  *
@@ -47,7 +47,7 @@
  */
 X(nop)
 {
-	cpu->cd.x86.next_ic ++;
+	cpu->cd.m68k.next_ic ++;
 }
 
 
@@ -117,7 +117,7 @@ X(to_be_translated)
 	    M68K_INSTR_ALIGNMENT_SHIFT);
 	addr += (low_pc << M68K_INSTR_ALIGNMENT_SHIFT);
 	cpu->pc = addr;
-	addr &= ~1;
+	addr &= ~((1 << M68K_INSTR_ALIGNMENT_SHIFT) - 1);
 
 	/*  Read the instruction word from memory:  */
 	page = cpu->cd.m68k.host_load[addr >> 12];
