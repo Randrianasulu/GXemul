@@ -15,7 +15,7 @@
  *  THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
  *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  *  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- *  ARE DISCLAIMED.  IN NO EVENT HPPAALL THE AUTHOR OR CONTRIBUTORS BE LIABLE   
+ *  ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE   
  *  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
  *  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
  *  OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
@@ -25,13 +25,13 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: cpu_hppa_instr.c,v 1.3 2005-11-06 22:41:12 debug Exp $
+ *  $Id: cpu_hppa_instr.c,v 1.4 2005-11-13 22:34:22 debug Exp $
  *
  *  HPPA instructions.
  *
- *  Individual functions hppaould keep track of cpu->n_translated_instrs.
- *  (If no instruction was executed, then it hppaould be decreased. If, say, 4
- *  instructions were combined into one function and executed, then it hppaould
+ *  Individual functions should keep track of cpu->n_translated_instrs.
+ *  (If no instruction was executed, then it should be decreased. If, say, 4
+ *  instructions were combined into one function and executed, then it should
  *  be increased by 3.)
  */
 
