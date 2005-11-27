@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_eagle.c,v 1.3 2005-11-21 09:17:26 debug Exp $
+ *  $Id: dev_eagle.c,v 1.4 2005-11-27 16:03:34 debug Exp $
  *  
  *  Motorola MPC105 "Eagle" host bridge.
  *
@@ -108,6 +108,7 @@ struct pci_data *dev_eagle_init(struct machine *machine, struct memory *mem,
 	isa_portbase   = 0x80000000ULL;
 	isa_membase    = 0xc0000000ULL;
 
+	/*  Create a PCI bus:  */
 	d->pci_data = bus_pci_init(pciirq,
 	    pci_io_offset, pci_mem_offset,
 	    pci_portbase, pci_membase, pci_irqbase,
