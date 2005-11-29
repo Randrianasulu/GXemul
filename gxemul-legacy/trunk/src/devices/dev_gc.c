@@ -24,7 +24,7 @@
  *  OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  *  SUCH DAMAGE.
  *   
- *  $Id: dev_gc.c,v 1.2 2005-11-29 04:28:09 debug Exp $
+ *  $Id: dev_gc.c,v 1.3 2005-11-29 05:25:28 debug Exp $
  *  
  *  Grand Central Interrupt controller (used by MacPPC).
  */
@@ -77,14 +77,14 @@ int dev_gc_access(struct cpu *cpu, struct memory *mem,
 			odata = d->enable_hi;
 		else {
 			d->enable_hi = idata;
-			cpu_interrupt(cpu, 64);
+			cpu_interrupt(cpu, d->reassert_irq);
 		}
 		break;
 
 	case 0x18:
 		if (writeflag == MEM_WRITE) {
 			d->status_hi &= ~idata;
-			cpu_interrupt(cpu, 64);
+			cpu_interrupt(cpu, d->reassert_irq);
 		}
 		break;
 
@@ -98,14 +98,14 @@ int dev_gc_access(struct cpu *cpu, struct memory *mem,
 			odata = d->enable_lo;
 		else {
 			d->enable_lo = idata;
-			cpu_interrupt(cpu, 64);
+			cpu_interrupt(cpu, d->reassert_irq);
 		}
 		break;
 
 	case 0x28:
 		if (writeflag == MEM_WRITE) {
 			d->status_lo &= ~idata;
-			cpu_interrupt(cpu, 64);
+			cpu_interrupt(cpu, d->reassert_irq);
 		}
 		break;
 
@@ -130,7 +130,7 @@ int dev_gc_access(struct cpu *cpu, struct memory *mem,
  *  dev_gc_init():
  */
 struct gc_data *dev_gc_init(struct machine *machine, struct memory *mem,
-	uint64_t addr)
+	uint64_t addr, int reassert_irq)
 {
 	struct gc_data *d;
 
@@ -140,6 +140,7 @@ struct gc_data *dev_gc_init(struct machine *machine, struct memory *mem,
 		exit(1);
 	}
 	memset(d, 0, sizeof(struct gc_data));
+	d->reassert_irq = reassert_irq;
 
 	memory_device_register(mem, "gc", addr, 0x100,
 	    dev_gc_access, d, DM_DEFAULT, NULL);
