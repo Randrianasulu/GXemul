@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: dev_fdc.c,v 1.16 2006-01-01 13:17:16 debug Exp $
+ *  $Id: dev_fdc.c,v 1.17 2006-01-06 11:41:45 debug Exp $
  *  
  *  PC-style floppy controller.
  *
@@ -47,7 +47,7 @@
 #include "misc.h"
 
 
-#define	DEV_FDC_LENGTH		8
+#define	DEV_FDC_LENGTH		6	/*  TODO 8, but collision with wdc  */
 
 
 struct fdc_data {
