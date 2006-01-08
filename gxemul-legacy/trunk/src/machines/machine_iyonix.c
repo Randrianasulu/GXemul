@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: machine_iyonix.c,v 1.1 2006-01-06 11:41:46 debug Exp $
+ *  $Id: machine_iyonix.c,v 1.2 2006-01-08 11:05:03 debug Exp $
  */
 
 #include <stdio.h>
@@ -58,13 +58,14 @@ MACHINE_SETUP(iyonix)
 
 	device_add(machine, "i80321 addr=0xffffe000");
 
-	if (machine->prom_emulation) {
-		arm_setup_initial_translation_table(cpu,
-		    machine->physical_ram_in_mb * 1048576 - 65536);
-		arm_translation_table_set_l1(cpu, 0xa0000000, 0xa0000000);
-		arm_translation_table_set_l1(cpu, 0xc0000000, 0xa0000000);
-		arm_translation_table_set_l1_b(cpu, 0xff000000, 0xff000000);
-	}
+	if (!machine->prom_emulation)
+		return;
+
+	arm_setup_initial_translation_table(cpu,
+	    machine->physical_ram_in_mb * 1048576 - 65536);
+	arm_translation_table_set_l1(cpu, 0xa0000000, 0xa0000000);
+	arm_translation_table_set_l1(cpu, 0xc0000000, 0xa0000000);
+	arm_translation_table_set_l1_b(cpu, 0xff000000, 0xff000000);
 }
 
 
