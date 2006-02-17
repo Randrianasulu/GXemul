@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *   
  *
- *  $Id: machine_iq80321.c,v 1.12 2006-02-17 18:38:30 debug Exp $
+ *  $Id: machine_iq80321.c,v 1.13 2006-02-17 20:27:21 debug Exp $
  */
 
 #include <stdio.h>
@@ -62,16 +62,6 @@ MACHINE_SETUP(iq80321)
 
 	device_add(machine, "ns16550 irq=28 addr=0xfe800000 in_use=1");
 
-#if 0
-	/*  Used by "Redboot":  */
-	dev_ram_init(machine, 0xa800024, 4, DEV_RAM_RAM, 0);
-	store_32bit_word(cpu, 0xa800024, 0x7fff);
-	device_add(machine,
-	    "ns16550 irq=0 addr=0x0d800000 addr_mult=4 in_use=0");
-	device_add(machine,
-	    "ns16550 irq=0 addr=0x0d800020 addr_mult=4 in_use=0");
-#endif
-
 	/*  0xa0000000 = physical ram, 0xc0000000 = uncached  */
 	dev_ram_init(machine, 0xa0000000, 0x20000000, DEV_RAM_MIRROR, 0x0);
 	dev_ram_init(machine, 0xc0000000, 0x20000000, DEV_RAM_MIRROR, 0x0);
@@ -82,12 +72,13 @@ MACHINE_SETUP(iq80321)
 
 	device_add(machine, "iq80321_7seg addr=0xfe840000");
 
+	/*  TODO: "Intel i82546EB 1000BASE-T Ethernet"  */
+
 	/*
-	 *  PCI device 0: should be "Intel i82546EB 1000BASE-T Ethernet" (TODO)
-	 *  PCI device 1: "Intel 31244 Serial ATA Controller"
+	 *  "Intel 31244 Serial ATA Controller", must be at device 6 according
+	 *  to NetBSD's iq80321/iq80321_pci.c:iq80321_pci_intr_map().
 	 */
-	/* bus_pci_add(machine, pci, machine->memory, 0, 0, 0, "dec21143"); */
-	bus_pci_add(machine, pci, machine->memory, 0, 1, 0, "i31244");
+	bus_pci_add(machine, pci, machine->memory, 0, 6, 0, "i31244");
 
 	if (!machine->prom_emulation)
 		return;
