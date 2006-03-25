@@ -28,9 +28,9 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: debugger.h,v 1.3 2006-03-25 19:55:33 debug Exp $
+ *  $Id: debugger.h,v 1.4 2006-03-25 21:24:31 debug Exp $
  *
- *  See src/debugger.c.
+ *  See src/debugger/debugger.c.
  */
 
 struct emul;
@@ -42,8 +42,5 @@ void debugger_execute_cmd(char *cmd, int cmd_len);
 void debugger(void);
 void debugger_reset(void);
 void debugger_init(struct emul **emuls, int n_emuls);
-
-/*  debugger_gdb.c:  */
-void debugger_gdb_init(struct machine *machine);
 
 #endif	/*  DEBUGGER_H  */
