@@ -2,7 +2,7 @@
 #define	DEBUGGER_H
 
 /*
- *  Copyright (C) 2004-2005  Anders Gavare.  All rights reserved.
+ *  Copyright (C) 2004-2006  Anders Gavare.  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions are met:
@@ -28,12 +28,13 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: debugger.h,v 1.2 2006-02-04 11:10:59 debug Exp $
+ *  $Id: debugger.h,v 1.3 2006-03-25 19:55:33 debug Exp $
  *
  *  See src/debugger.c.
  */
 
 struct emul;
+struct machine;
 
 /*  debugger.c:  */
 void debugger_activate(int x);
@@ -42,5 +43,7 @@ void debugger(void);
 void debugger_reset(void);
 void debugger_init(struct emul **emuls, int n_emuls);
 
+/*  debugger_gdb.c:  */
+void debugger_gdb_init(struct machine *machine);
 
 #endif	/*  DEBUGGER_H  */
