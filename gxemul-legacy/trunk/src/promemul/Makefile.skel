@@ -1,5 +1,5 @@
 #
-#  $Id: Makefile.skel,v 1.1 2005-08-29 14:46:34 debug Exp $
+#  $Id: Makefile.skel,v 1.2 2006-09-02 05:55:19 debug Exp $
 #
 #  Makefile for GXemul src/promemul
 #
@@ -14,7 +14,7 @@ $(OBJS): Makefile
 
 
 clean:
-	rm -f $(OBJS) *core tmp_*.c
+	rm -f $(OBJS) *core
 
 clean_all: clean
 	rm -f Makefile
