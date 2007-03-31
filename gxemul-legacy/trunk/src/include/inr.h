@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: inr.h,v 1.1 2007-03-28 18:33:36 debug Exp $
+ *  $Id: inr.h,v 1.2 2007-03-31 15:11:26 debug Exp $
  *
  *  Intermediate Native Representation
  *
@@ -41,11 +41,40 @@
 
 
 struct inr_entry {
-	int	opcode;
+	int		opcode;
+	size_t		arg1;
+	size_t		arg2;
+	size_t		arg3;
 };
 
+/*
+ *  The way these defines are named works as follows:
+ *
+ *  INR_OPCODE_opcodename[_args[..]]
+ *
+ *  where args usually is something like this:
+ *
+ *	xCR32	32-bit register offset, struct cpu relative
+ *	xCR64	64-bit register offset, struct cpu relative
+ *	IS16	immediate signed 16-bit
+ *	IS32	immediate signed 32-bit
+ *	IU16	immediate unsigned 16-bit
+ *	IU32	immediate unsigned 32-bit
+ *
+ *  Prefixes are:
+ *
+ *	S	source
+ *	D	destination
+ */
+
 #define	INR_OPCODE_UNKNOWN			0
+
+/*  Misc.:  */
 #define	INR_OPCODE_NOP				1
+
+/*  Arithmetic:  */
+#define	INR_OPCODE_XOR_DCR32_SCR32_IS16		2
+#define	INR_OPCODE_OR_DCR32_SCR32_IS16		3
 
 
 /*
@@ -53,7 +82,7 @@ struct inr_entry {
  *  case is that one "basic block" of the emulated machine code is translated,
  *  so this should be large enough to hold a large basic block plus margin.
  */
-#define	INR_MAX_ENTRIES		256
+#define	INR_MAX_ENTRIES		128
 
 struct inr {
 	struct inr_entry	*inr_entries;
