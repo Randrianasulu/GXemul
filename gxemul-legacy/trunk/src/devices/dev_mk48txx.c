@@ -25,12 +25,9 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: dev_mk48txx.c,v 1.4 2007-02-03 20:14:23 debug Exp $
+ *  $Id: dev_mk48txx.c,v 1.5 2007-05-15 12:35:14 debug Exp $
  *
- *  Mostek MK48Txx Real Time Clock.
- *
- *  TODO: Actually implement it. This is just enough to fool NetBSD/mvmeppc
- *        into thinking that the clock exists.
+ *  Mostek MK48Txx Real Time Clock.  (MK48T08)
  */
 
 #include <stdio.h>
@@ -48,16 +45,13 @@
 #include "mk48txxreg.h"
 
 
-#define	MK48TXX_LEN		16
+#define	MK48TXX_LEN		MK48T08_CLKSZ
 
 struct mk48txx_data {
 	unsigned char	reg[MK48TXX_LEN];
 };
 
 
-/*
- *  dev_mk48txx_access():
- */
 DEVICE_ACCESS(mk48txx)
 {
 	struct mk48txx_data *d = (struct mk48txx_data *) extra;
@@ -66,22 +60,12 @@ DEVICE_ACCESS(mk48txx)
 	if (writeflag == MEM_WRITE)
 		idata = memory_readmax64(cpu, data, len);
 
+	if (writeflag == MEM_READ)
+		odata = d->reg[relative_addr];
+
 	switch (relative_addr) {
 
-	case MK48TXX_ICSR:
-		if (writeflag == MEM_READ)
-			odata = d->reg[relative_addr];
-		else
-			d->reg[relative_addr] = idata;
-		break;
-
-	case MK48TXX_ISEC:
-{
-/*  TODO: this is just a hack for NetBSD/mvmeppc mkclock detection :(  */
-static int x = 0;
-odata = x >> 1;
-x++;
-}
+	case 0:
 		break;
 
 	default:if (writeflag == MEM_READ)
@@ -90,6 +74,7 @@ x++;
 		else
 			fatal("[ mk48txx: unimplemented WRITE to offset %i: "
 			    "0x%x ]\n", (int)relative_addr, (int)idata);
+		exit(1);
 	}
 
 	if (writeflag == MEM_READ)
