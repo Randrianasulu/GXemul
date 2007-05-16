@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: dev_clmpcc.c,v 1.1 2007-05-15 12:35:14 debug Exp $
+ *  $Id: dev_clmpcc.c,v 1.2 2007-05-16 23:29:16 debug Exp $
  *
  *  Cirrus Logic Four Channel Multi-Protocol Communications Controller
  *  (CD2400/CD2401)
@@ -45,6 +45,7 @@
 
 #include "clmpccreg.h"
 
+/*  #define debug fatal  */
 
 #define	CLMPCC_LEN		0x200
 
@@ -70,12 +71,12 @@ DEVICE_ACCESS(clmpcc)
 		break;
 
 	default:if (writeflag == MEM_READ)
-			fatal("[ clmpcc: unimplemented READ from offset 0x%x ]"
+			debug("[ clmpcc: unimplemented READ from offset 0x%x ]"
 			    "\n", (int)relative_addr);
 		else
-			fatal("[ clmpcc: unimplemented WRITE to offset 0x%x: "
+			debug("[ clmpcc: unimplemented WRITE to offset 0x%x: "
 			    "0x%x ]\n", (int)relative_addr, (int)idata);
-//		exit(1);
+		/*  exit(1);  */
 	}
 
 	if (writeflag == MEM_READ)
