@@ -28,12 +28,17 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: timer.h,v 1.7 2007-06-24 22:46:46 debug Exp $
+ *  $Id: timer.h,v 1.8 2007-11-12 13:50:06 debug Exp $
  */
 
 struct timer;
 
 #define	TIMER_BASE_FREQUENCY	65.0	/*  Hz  */
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif /* __cplusplus */
 
 struct timer *timer_add(double freq, void (*timer_tick)(struct timer *timer,
 	void *extra), void *extra);
@@ -46,5 +51,8 @@ void timer_stop(void);
 
 void timer_init(void);
 
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
 
 #endif	/*  TIMER_H  */
