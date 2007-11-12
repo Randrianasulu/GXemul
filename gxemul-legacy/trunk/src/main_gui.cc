@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: main_gui.cc,v 1.1 2007-11-12 13:50:06 debug Exp $
+ *  $Id: main_gui.cc,v 1.2 2007-11-12 14:51:45 debug Exp $
  */
 
 #include <stdio.h>
@@ -44,14 +44,13 @@ void main_gui(int argc, char **argv)
 #include <gtkmm/main.h>
 #include <gtkmm/window.h>
 
+#include "GXemulWindow.h"
 
 void main_gui(int argc, char **argv)
 {
 	Gtk::Main main(&argc, &argv);
 
-	/*  TODO  */
-	Gtk::Window window;
-	printf("NOTE: The GUI in this version of GXemul is just a dummy.\n");
+	GXemulWindow window;
 
 	Gtk::Main::run(window);
 }
