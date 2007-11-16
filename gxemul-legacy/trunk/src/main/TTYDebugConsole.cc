@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: TTYDebugConsole.cc,v 1.1 2007-11-16 09:23:33 debug Exp $
+ *  $Id: TTYDebugConsole.cc,v 1.2 2007-11-16 23:45:08 debug Exp $
  */
 
 #include <iostream>
@@ -33,7 +33,7 @@
 #include "TTYDebugConsole.h"
 
 
-void TTYDebugConsole::Print(const std::string& str)
+void TTYDebugConsole::Print(const string& str)
 {
 	if (!GetQuiet())
 	{
@@ -48,5 +48,4 @@ int TTYDebugConsole::GetChar()
 {
 	return -1;
 }
-
 
