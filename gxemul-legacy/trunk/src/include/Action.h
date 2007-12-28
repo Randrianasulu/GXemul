@@ -2,7 +2,7 @@
 #define	ACTION_H
 
 /*
- *  Copyright (C) 2007  Anders Gavare.  All rights reserved.
+ *  Copyright (C) 2007-2008  Anders Gavare.  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions are met:
@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: Action.h,v 1.4 2007-12-18 21:35:13 debug Exp $
+ *  $Id: Action.h,v 1.5 2007-12-28 19:08:44 debug Exp $
  */
 
 #include "misc.h"
@@ -55,9 +55,13 @@ public:
 	 *				action. For e.g. the "add component"
 	 *				action, it can be "Adds a component to
 	 *				the current configuration tree."
+	 * @param undoable		True if the action is undoable, false
+	 *				if it should clear the undo stack on
+	 *				execution.
 	 */
 	Action(const string& strClassName,
-		const string& strDescription);
+		const string& strDescription,
+		bool undoable = true);
 
 	virtual ~Action();
 
@@ -71,9 +75,19 @@ public:
 	 */
 	virtual void Undo() = 0;
 
+	/**
+	 * \brief Checks if the Action is undoable.
+	 *
+	 * @return true if the action is undoable (i.e. if the Undo
+	 *		function is implemented in a meaningful way),
+	 *		false if undo is not possible
+	 */
+	bool IsUndoable() const;
+
 private:
 	string	m_strClassName;
 	string	m_strDescription;
+	bool	m_undoable;
 };
 
 

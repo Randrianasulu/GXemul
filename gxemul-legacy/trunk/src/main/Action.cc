@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2007  Anders Gavare.  All rights reserved.
+ *  Copyright (C) 2007-2008  Anders Gavare.  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions are met:
@@ -25,21 +25,29 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: Action.cc,v 1.2 2007-12-18 14:07:31 debug Exp $
+ *  $Id: Action.cc,v 1.3 2007-12-28 19:08:44 debug Exp $
  */
 
 #include "Action.h"
 
 
 Action::Action(const string& strClassName,
-		const string& strDescription)
+		const string& strDescription,
+		bool undoable)
 	: m_strClassName(strClassName)
 	, m_strDescription(strDescription)
+	, m_undoable(undoable)
 {
 }
 
 
 Action::~Action()
 {
+}
+
+
+bool Action::IsUndoable() const
+{
+	return m_undoable;
 }
 
