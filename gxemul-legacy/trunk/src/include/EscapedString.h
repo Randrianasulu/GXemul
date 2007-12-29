@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: EscapedString.h,v 1.1 2007-12-28 19:08:44 debug Exp $
+ *  $Id: EscapedString.h,v 1.2 2007-12-29 16:18:51 debug Exp $
  */
 
 #include "misc.h"
@@ -59,6 +59,9 @@ public:
 
 	/**
 	 * \brief Decodes an escaped string, from the original string.
+	 *
+	 * The original string should be a C-style escaped string, with
+	 * or without surrounding quote (") characters.
 	 *
 	 * @return	a decoded (unescaped) string
 	 */
