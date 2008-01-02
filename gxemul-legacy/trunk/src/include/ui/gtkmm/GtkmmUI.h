@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: GtkmmUI.h,v 1.2 2007-12-31 12:28:02 debug Exp $
+ *  $Id: GtkmmUI.h,v 1.3 2008-01-02 10:56:41 debug Exp $
  */
 
 #include "UI.h"
@@ -45,7 +45,13 @@ public:
 
 	virtual ~GtkmmUI();
 
+	virtual void Initialize();
+
 	virtual void ShowStartupBanner();
+
+	virtual void ShowDebugMessage(const string& msg);
+
+	virtual void ShowInputLineCharacter(stringchar ch);
 
 	virtual int MainLoop();
 };
