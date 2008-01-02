@@ -28,7 +28,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: Command.h,v 1.1 2008-01-02 10:56:40 debug Exp $
+ *  $Id: Command.h,v 1.2 2008-01-02 12:39:13 debug Exp $
  */
 
 #include "misc.h"
@@ -51,8 +51,10 @@ public:
 	 *
 	 * @param name The command's name. This should be a unique lower-case
 	 *	string, consisting only of letters a-z.
+	 * @param argumentFormat A string describing the command's arguments.
+	 *	May be empty, if the command takes no arguments.
 	 */
-	Command(const string& name);
+	Command(const string& name, const string& argumentFormat);
 
 	virtual ~Command() = 0;
 
@@ -67,9 +69,22 @@ public:
 	}
 
 	/**
-	 * \brief Executes the command on a given GXemul instance.
+	 * \brief Gets the argument format for the command.
+	 *
+	 * @return The argument format for the command.
 	 */
-	virtual void Execute(GXemul& gxemul) = 0;
+	const string& GetArgumentFormat() const
+	{
+		return m_argumentFormat;
+	}
+
+	/**
+	 * \brief Executes the command on a given GXemul instance.
+	 *
+	 * @param gxemul A reference to the GXemul instance.
+	 * @param arguments A vector of zero or more string arguments.
+	 */
+	virtual void Execute(GXemul& gxemul, vector<string>& arguments) = 0;
 
 	/**
 	 * \brief Returns a short (one-line) description of the command.
@@ -92,7 +107,11 @@ public:
 
 private:
 	string		m_name;
+	string		m_argumentFormat;
 };
+
+
+typedef map< string,refcount_ptr<Command> > Commands;
 
 
 #endif	// COMMAND_H

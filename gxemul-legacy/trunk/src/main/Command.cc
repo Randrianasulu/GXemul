@@ -25,15 +25,16 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: Command.cc,v 1.1 2008-01-02 10:56:41 debug Exp $
+ *  $Id: Command.cc,v 1.2 2008-01-02 12:39:13 debug Exp $
  */
 
 #include "Command.h"
 #include "GXemul.h"
 
 
-Command::Command(const string& name)
+Command::Command(const string& name, const string& argumentFormat)
 	: m_name(name)
+	, m_argumentFormat(argumentFormat)
 {
 }
 
@@ -56,7 +57,7 @@ class DummyCommand
 {
 public:
 	DummyCommand(int& valueRef)
-		: Command("dummycommand")
+		: Command("dummycommand", "[args]")
 		, m_value(valueRef)
 	{
 	}
@@ -65,7 +66,7 @@ public:
 	{
 	}
 
-	void Execute(GXemul& gxemul)
+	void Execute(GXemul& gxemul, vector<string>& arguments)
 	{
 		m_value ++;
 	}
@@ -87,7 +88,8 @@ private:
 static void Test_Command_DummyCommand()
 {
 	GXemul gxemulDummy(false);
-
+	vector<string> dummyArgs;
+	
 	int dummyInt = 0;
 	refcount_ptr<Command> cmd = new DummyCommand(dummyInt);
 
@@ -95,7 +97,7 @@ static void Test_Command_DummyCommand()
 
 	UnitTest::Assert("dummyInt should initially be 42", dummyInt == 42);
 
-	cmd->Execute(gxemulDummy);
+	cmd->Execute(gxemulDummy, dummyArgs);
 	
 	UnitTest::Assert("dummyInt should now be 43", dummyInt == 43);
 
