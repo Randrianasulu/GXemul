@@ -25,7 +25,7 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: QuitCommand.cc,v 1.3 2008-01-05 13:13:50 debug Exp $
+ *  $Id: QuitCommand.cc,v 1.4 2008-01-12 08:29:56 debug Exp $
  */
 
 #include "commands/QuitCommand.h"
@@ -45,13 +45,6 @@ QuitCommand::~QuitCommand()
 
 void QuitCommand::Execute(GXemul& gxemul, const vector<string>& arguments)
 {
-	if (arguments.size() != 0) {
-		if (gxemul.GetUI() != NULL)
-			gxemul.GetUI()->ShowDebugMessage(
-			    _("quit takes no arguments.\n"));
-		return;
-	}
-	
 	gxemul.SetRunState(GXemul::Quitting);
 }
 
@@ -73,28 +66,6 @@ string QuitCommand::GetLongDescription() const
 
 #ifndef WITHOUTUNITTESTS
 
-static void Test_QuitCommand_DontAcceptArgs()
-{
-	refcount_ptr<Command> cmd = new QuitCommand;
-	vector<string> dummyArguments;
-
-	UnitTest::Assert("quit should not take any arguments",
-	    cmd->GetArgumentFormat() == "");
-	
-	GXemul gxemul(false);
-
-	UnitTest::Assert("the default GXemul instance should be paused",
-	    gxemul.GetRunState() == GXemul::Paused);
-
-	dummyArguments.push_back("something");
-
-	// The quit command should not accept arguments:
-	cmd->Execute(gxemul, dummyArguments);
-
-	UnitTest::Assert("the runstate should still be paused",
-	    gxemul.GetRunState() == GXemul::Paused);
-}
-
 static void Test_QuitCommand_Affect_RunState()
 {
 	refcount_ptr<Command> cmd = new QuitCommand;
@@ -102,8 +73,8 @@ static void Test_QuitCommand_Affect_RunState()
 	
 	GXemul gxemul(false);
 
-	UnitTest::Assert("the default GXemul instance should be paused",
-	    gxemul.GetRunState() == GXemul::Paused);
+	UnitTest::Assert("the default GXemul instance should be Running",
+	    gxemul.GetRunState() == GXemul::Running);
 
 	cmd->Execute(gxemul, dummyArguments);
 
@@ -113,7 +84,6 @@ static void Test_QuitCommand_Affect_RunState()
 
 UNITTESTS(QuitCommand)
 {
-	UNITTEST(Test_QuitCommand_DontAcceptArgs);
 	UNITTEST(Test_QuitCommand_Affect_RunState);
 }
 
