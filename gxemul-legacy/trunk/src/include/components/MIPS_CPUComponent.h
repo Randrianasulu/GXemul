@@ -28,23 +28,20 @@
  *  SUCH DAMAGE.
  *
  *
- *  $Id: MIPS_CPUComponent.h,v 1.1 2008-03-12 11:45:41 debug Exp $
+ *  $Id: MIPS_CPUComponent.h,v 1.2 2008-03-14 12:12:16 debug Exp $
  */
 
 // COMPONENT(mips_cpu)
 
 
-#include "Component.h"
-
-#include "UnitTest.h"
+#include "CPUComponent.h"
 
 
 /**
  * \brief A Component representing a MIPS processor.
  */
 class MIPS_CPUComponent
-	: public Component
-	, public UnitTestable
+	: public CPUComponent
 {
 public:
 	/**
@@ -71,7 +68,15 @@ public:
 	 * @param nrOfCycles    The number of cycles to run.
 	 * @return      The number of cycles actually executed.
 	 */
-	int Run(int nrOfCycles);
+	virtual int Run(int nrOfCycles);
+
+	/**
+	 * \brief Returns the current frequency (in Hz) that the component
+	 *	runs at.
+	 *
+	 * @return	The component's frequency in Hz.
+	 */
+	virtual double GetCurrentFrequency() const;
 
 
 	/********************************************************************/
@@ -83,12 +88,6 @@ private:
 	void LookupCurrentCodePage();
 	void ExecuteMIPS16Instruction(uint16_t iword);
 	void ExecuteInstruction(uint32_t iword);
-
-private:
-	uint64_t	m_pc;
-
-	const uint32_t *m_currentCodePage;
-	int		m_pageSize;
 };
 
 
