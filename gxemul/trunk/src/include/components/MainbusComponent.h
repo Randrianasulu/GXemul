@@ -92,7 +92,28 @@ public:
 
 	static void RunUnitTests(int& nSucceeded, int& nFailures);
 
+protected:
+	virtual void FlushCachedStateForComponent();
+
 private:
+	void MakeSureMemoryMapExists();
+
+private:
+	struct MemoryMapEntry {
+		uint64_t		base;
+		uint64_t		size;
+		uint64_t		addrMul;
+		AddressDataBus *	addressDataBus;
+	};
+
+	typedef vector<MemoryMapEntry> MemoryMap;
+
+	MemoryMap	*m_memoryMap;
+
+	// For the currently selected address:
+	AddressDataBus *	m_currentAddressDataBus;
+
+	// TODO: direct page access...
 };
 
 
