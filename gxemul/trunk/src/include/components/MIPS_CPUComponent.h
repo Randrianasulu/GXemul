@@ -72,6 +72,11 @@ public:
 
 	static void RunUnitTests(int& nSucceeded, int& nFailures);
 
+protected:
+	virtual bool VirtualToPhysical(uint64_t vaddr, uint64_t& paddr,
+	    bool& writable);
+
+
 private:
 	void ExecuteMIPS16Instruction(uint16_t iword);
 	void ExecuteInstruction(uint32_t iword);
