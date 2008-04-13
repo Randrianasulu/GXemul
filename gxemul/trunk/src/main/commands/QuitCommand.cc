@@ -71,8 +71,9 @@ static void Test_QuitCommand_Affect_RunState()
 	
 	GXemul gxemul(false);
 
-	UnitTest::Assert("the default GXemul instance should be Running",
-	    gxemul.GetRunState() == GXemul::Running);
+	UnitTest::Assert(
+	    "the default GXemul instance should be NotRunning",
+	    gxemul.GetRunState() == GXemul::NotRunning);
 
 	cmd->Execute(gxemul, dummyArguments);
 
