@@ -25,6 +25,7 @@
  *  SUCH DAMAGE.
  */
 
+#include "actions/ResetAction.h"
 #include "commands/ResetCommand.h"
 #include "GXemul.h"
 
@@ -44,7 +45,8 @@ void ResetCommand::Execute(GXemul& gxemul, const vector<string>& arguments)
 {
 	gxemul.SetRunState(GXemul::NotRunning);
 
-	// TODO: Reset all components.
+	refcount_ptr<Action> resetAction = new ResetAction(gxemul);
+	gxemul.GetActionStack().PushActionAndExecute(resetAction);
 }
 
 
