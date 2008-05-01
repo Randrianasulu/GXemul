@@ -78,8 +78,8 @@ static void Test_ResetAction_WithUndoRedo()
 	dummy->AddChecksum(checksum0);
 
 	// Change some state variables:
-	dummy->SetVariableValue("x", "value 1");
-	dummyChildA->SetVariableValue("y", "value 2");
+	dummy->SetVariableValue("x", "\"value 1\"");
+	dummyChildA->SetVariableValue("y", "\"value 2\"");
 
 	Checksum checksum1;
 	dummy->AddChecksum(checksum1);

@@ -63,9 +63,12 @@ public:
 	 * The original string should be a C-style escaped string, with
 	 * or without surrounding quote (") characters.
 	 *
-	 * @return	a decoded (unescaped) string
+	 * @param success Set to true if decoding was successful, false
+	 *	if there was an error.
+	 * @return A decoded (unescaped) string. (Only valid if
+	 *	<tt>success</tt> was set to true.)
 	 */
-	string Decode() const;
+	string Decode(bool& success) const;
 
 
 	/********************************************************************/
