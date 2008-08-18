@@ -38,62 +38,9 @@
 // config.h contains #defines set by the configure script.
 #include "../config.h"
 
-#define	GXMVCF_COPYRIGHT_MSG	"Copyright (C) 2008  Anders Gavare"
-
-
 #ifndef NDEBUG
 #include "debug_new.h"
 #endif
-
-// Use Glib::ustring if available, otherwise std::string. Define
-// stringchar to be the type of a character.
-#ifdef WITH_GTKMM
-#include <glibmm/ustring.h>
-typedef Glib::ustring string;
-typedef gunichar stringchar;
-#else   // !WITH_GTKMM
-#include <string>
-typedef std::string string;
-typedef char stringchar;
-#endif
-
-// Use Glib's I18N support if available
-#ifdef WITH_GTKMM
-#include <glibmm/i18n.h>
-#else   // !WITH_GTKMM
-#define	_(x)	(x)
-#endif
-
-#include <iostream>
-using std::ostream;
-
-#include <memory>
-using std::auto_ptr;
-
-#include <list>
-using std::list;
-
-#include <map>
-using std::map;
-using std::multimap;
-
-#include <set>
-using std::set;
-
-#include <sstream>
-using std::stringstream;
-
-#include <vector>
-using std::vector;
-
-using std::min;
-using std::max;
-using std::pair;
-
-
-// Reference counting is needed in lots of places, so it is best to
-// include it from this file.
-#include "refcount_ptr.h"  
 
 
 #ifdef HAVE___FUNCTION__
