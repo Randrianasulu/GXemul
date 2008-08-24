@@ -74,21 +74,6 @@ void UnitTest::Fail(const string& strMessage)
 }
 
 
-#ifdef WITHOUTUNITTESTS
-
-
-int UnitTest::RunTests()
-{
-	std::cerr << "Skipping unit tests, because WITHOUTUNITTESTS "
-	    "was defined.\n";
-
-	return 0;
-}
-
-
-#else	// !WITHOUTUNITTESTS
-
-
 int UnitTest::RunTests()
 {
 	int nSucceeded = 0, nFailed = 0;
@@ -104,5 +89,3 @@ int UnitTest::RunTests()
 	return nFailed > 0;
 }
 
-
-#endif	// !WITHOUTUNITTESTS

@@ -30,11 +30,14 @@
 
 /*! \mainpage Source code documentation
  *  
- * \section intro_sec Introduction
- * 
  * This is the automatically generated Doxygen documentation for GXmvcf,
  * built from comments throughout the source code.
  *      
+ * \section intro_sec Introduction - What is GXmvcf?
+ *
+ * GXmvcf is a lightweight (.h files only) <a href=
+ * "http://en.wikipedia.org/wiki/Model-view-controller">Model-View-Controller
+ * framework</a>, written in and for C++.
  * 
  * \section concepts_sec Core concepts
  * 
@@ -43,37 +46,11 @@
  * TODO
  */
 
-
-#include <sys/types.h>
-#include <inttypes.h>
-
-#define	GXMVCF_COPYRIGHT_MSG	"Copyright (C) 2008  Anders Gavare"
-
-#include <iostream>
-using std::ostream;
-
-#include <memory>
-using std::auto_ptr;
-
-#include <list>
-using std::list;
-
-#include <map>
-using std::map;
-using std::multimap;
-
-#include <set>
-using std::set;
+#include <string>
+using std::string;
 
 #include <sstream>
 using std::stringstream;
-
-#include <vector>
-using std::vector;
-
-using std::min;
-using std::max;
-using std::pair;
 
 // Reference counting is needed in lots of places, so it is best to
 // include it from this file.
