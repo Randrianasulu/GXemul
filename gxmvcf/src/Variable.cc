@@ -35,30 +35,30 @@ using namespace GXmvcf;
 
 static void Test_Variable_DefaultConstructor()
 {
-	Variable<string> v;
+	Variable<string> v("someName");
 	UnitTest::Assert("v should contain an empty string",
 	    v.GetValue() == "");
 
-	Variable<int> v2;
+	Variable<int> v2("someName");
 	UnitTest::Assert("v2 should be 0", v2.GetValue() == 0);
 
-	Variable<double> v3;
+	Variable<double> v3("someName");
 	UnitTest::Assert("v3 should be 0.0", v3.GetValue() == 0.0);
 }
 
 static void Test_Variable_ConstructorWithArg()
 {
-	Variable<string> v("hello");
+	Variable<string> v("someName", "hello");
 	UnitTest::Assert("v should contain the specified string",
 	    v.GetValue() == "hello");
 	UnitTest::Assert("v should contain the specified string",
 	    v.GetValueRef() == "hello");
 
-	Variable<int> v2(42);
+	Variable<int> v2("someName", 42);
 	UnitTest::Assert("v2 should match", v2.GetValue() == 42);
 	UnitTest::Assert("v2 should match", v2.GetValueRef() == 42);
 
-	Variable<double> v3(-1.293);
+	Variable<double> v3("someName", -1.293);
 	UnitTest::Assert("v3 should match", v3.GetValue() == -1.293);
 	UnitTest::Assert("v3 should match", v3.GetValueRef() == -1.293);
 }
