@@ -39,7 +39,6 @@
  */
 class IRNativeAMD64
 	: public IRNative
-	, public UnitTestable
 {
 public:
 	/**
@@ -50,8 +49,8 @@ public:
 	virtual ~IRNativeAMD64() { }
 
 	// These are described in IRNative.h:
-	virtual void Add(enum Opcode opcode, int widthInBits = 0,
-		size_t arg1 = 0, size_t arg2 = 0, size_t arg3 = 0);
+	virtual void Clear();
+	virtual void Add(enum Opcode opcode);
 	virtual size_t GetSize() const;
 	virtual void Generate(size_t maxSize, uint8_t * dst) const;
 
