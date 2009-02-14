@@ -31,7 +31,6 @@
 #include "misc.h"
 
 #include "IRNative.h"
-#include "UnitTest.h"
 
 
 /**
@@ -49,18 +48,9 @@ public:
 	virtual ~IRNativeAMD64() { }
 
 	// These are described in IRNative.h:
-	virtual void Clear();
-	virtual void Add(enum Opcode opcode);
-	virtual size_t GetSize() const;
-	virtual void Generate(size_t maxSize, uint8_t * dst) const;
-
-
-	/********************************************************************/
-
-	static void RunUnitTests(int& nSucceeded, int& nFailures);
+	void SetupRegisters(vector<IRregister>& registers);
 
 private:
-	// TODO: something like  list<amd64instructions> m_instructions;
 };
 
 
