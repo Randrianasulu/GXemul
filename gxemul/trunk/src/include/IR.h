@@ -31,7 +31,7 @@
 #include "misc.h"
 
 #include "IRBlockCache.h"
-#include "IRNative.h"
+#include "IRBackend.h"
 #include "IRregister.h"
 #include "UnitTest.h"
 
@@ -76,7 +76,7 @@ private:
 
 private:
 	IRBlockCache&		m_blockCache;
-	refcount_ptr<IRNative>	m_nativeGenerator;
+	refcount_ptr<IRBackend>	m_codeGenerator;
 
 	// Register allocator:
 	//	At the front of the mru list is the most recently used
