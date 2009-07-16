@@ -31,6 +31,7 @@
 #include "misc.h"
 
 #include "Component.h"
+#include "FileLoaderImpl.h"
 #include "UnitTest.h"
 
 
@@ -41,35 +42,23 @@
  */
 class FileLoader_ELF
 	: public UnitTestable
+	, public FileLoaderImpl
 {
 public:
-	/**
-	 * \brief Constructs a %FileLoader_ELF.
-	 *
-	 * \param filename The filename to load. This must be an ELF file.
-	 */
 	FileLoader_ELF(const string& filename);
 
-	/**
-	 * \brief Loads the ELF into a Component.
-	 *
-	 * \param component The AddressDataBus component to load the file
-	 *	into. (This is usually a CPUComponent.)
-	 * \return True if loading succeeded, false otherwise.
-	 */
-	bool LoadIntoComponent(refcount_ptr<Component> component);
+	~FileLoader_ELF()
+	{
+	}
+
+	string DetectFileType(unsigned char *buf, size_t buflen, float& matchness) const;
+
+	bool LoadIntoComponent(refcount_ptr<Component> component) const;
 
 
 	/********************************************************************/
 
 	static void RunUnitTests(int& nSucceeded, int& nFailures);
-
-private:
-	// Disallow construction without arguments.
-	FileLoader_ELF();
-
-private:
-	const string		m_filename;
 };
 
 
