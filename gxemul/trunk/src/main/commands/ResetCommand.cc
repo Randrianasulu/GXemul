@@ -46,8 +46,6 @@ void ResetCommand::Execute(GXemul& gxemul, const vector<string>& arguments)
 
 	refcount_ptr<Component> root = gxemul.GetRootComponent();
 	root->Reset();
-
-	gxemul.SetDirtyFlag(true);
 }
 
 
