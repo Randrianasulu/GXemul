@@ -55,7 +55,7 @@ public:
 	static refcount_ptr<Component> Create();
 
 	/**
-	 * \brief Get attribute information about the RAMComponent class.
+	 * \brief Get attribute information about the DummyComponent class.
 	 *
 	 * @param attributeName The attribute name.
 	 * @return A string representing the attribute value.
