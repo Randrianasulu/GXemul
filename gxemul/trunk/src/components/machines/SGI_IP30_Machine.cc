@@ -112,6 +112,10 @@ string SGI_IP30_Machine::GetAttribute(const string& attributeName)
 	// if (attributeName == "stable")
 	//	return "yes";
 
+	if (attributeName == "comments")
+		return "For experiments with NetBSD/sgimips, and possibly"
+		    " also Linux for SGI Octane in the future.";
+
 	if (attributeName == "description")
 		return "SGI IP30 (Octane) machine.";
 
