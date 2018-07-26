@@ -60,14 +60,7 @@ MACHINE_SETUP(vocore)
 		ohci@101c1000
 	*/
 
-	/*  SoC ID etc?  */
-	dev_ram_init(machine, 0x10000000, 8, DEV_RAM_RAM, 0);
-	store_32bit_word(cpu, 0xb0000000, 0x30335452);
-	store_32bit_word(cpu, 0xb0000004, 0x20203235);
-
-	/*  Serial "uartlite":  */
-	dev_ram_init(machine, 0x10000c1c, 4, DEV_RAM_RAM, 0);
-	store_32bit_word(cpu, 0xb0000c1c, 0x20);
+	device_add(machine, "palmbus addr=0x10000000");
 
 	if (!machine->prom_emulation)
 		return;
