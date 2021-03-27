@@ -133,6 +133,7 @@ void i960_cpu_dumpinfo(struct cpu *cpu, bool verbose)
  */
 void i960_cpu_list_available_types(void)
 {
+	debug("i960\n");
 }
 
 
