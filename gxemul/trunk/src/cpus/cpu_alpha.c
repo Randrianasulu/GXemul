@@ -96,14 +96,7 @@ int alpha_cpu_new(struct cpu *cpu, struct memory *mem,
 
 	cpu->cd.alpha.r[ALPHA_SP] = 0xfffffc000000ff00ULL;
 
-	/*  Set up dummy kentry pointers to something which crashes
-	    the machine:  */
-	store_32bit_word(cpu, 0x10010, 0x3fffffc);
-	for (i=0; i<N_ALPHA_KENTRY; i++)
-		cpu->cd.alpha.kentry[i] = 0x10010;
-
-	/*  Bogus initial context (will be overwritten on first
-	    context switch):  */
+	/*  Bogus initial context (will be overwritten on first context switch):  */
 	cpu->cd.alpha.ctx = 0x10100;
 
 	CPU_SETTINGS_ADD_REGISTER64("pc", cpu->pc);
@@ -123,6 +116,8 @@ int alpha_cpu_new(struct cpu *cpu, struct memory *mem,
 		templ.interrupt_deassert = alpha_irq_interrupt_deassert; 
 		interrupt_handler_register(&templ);
 	}
+
+	cpu->vaddr_mask = 0xffffffffffffffffULL;
 
 	return 1;
 }

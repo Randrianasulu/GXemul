@@ -527,10 +527,15 @@ void m88k_stcr(struct cpu *cpu, uint32_t value, int cr, int rte)
 			    "manual! Continuing anyway.");
 
 		if (value & M88K_PSR_MXM) {
+#if 1
+			debugmsg_cpu(cpu, SUBSYS_CPU, "m88k", VERBOSITY_WARNING,
+			    "stcr: TODO: MXM (misaligned access support) is NOT implemented!");
+#else
 			debugmsg_cpu(cpu, SUBSYS_CPU, "m88k", VERBOSITY_ERROR,
 			    "stcr: TODO: MXM support");
 			cpu->running = false;
 			return;
+#endif
 		}
 
 		if ((old & M88K_PSR_MODE) != (value & M88K_PSR_MODE))

@@ -394,6 +394,9 @@ DEVICE_ACCESS(dreamcast_gdrom)
 		}
 		break;
 
+	case 0x98:
+		break;
+
 	case GDROM_COND:
 		if (writeflag == MEM_READ) {
 			odata = d->cond;

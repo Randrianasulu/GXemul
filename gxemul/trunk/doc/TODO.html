@@ -61,6 +61,11 @@ implement in GXemul. Some items in this list are perhaps already fixed.
 		     breakpoint subsystem disk warn	<-- break only for warn and error.
 
 <font color="blue">Misc.:</font>
+	o) According to Juli Mallett, "diskimage__internal_access now always
+		returns success, even if trying to read past end of image,
+		so if using e.g. testmips and determining disk size by doing
+		a binary search for the end of the disk, it goes on forever."
+	o) stdin redirect issue?
 	o) Use misc's pseudo-random function in more places instead of random(),
 		with a common (static) state
 		a) to get rid of some linker warnings on OpenBSD,

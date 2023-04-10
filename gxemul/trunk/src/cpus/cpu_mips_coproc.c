@@ -1034,6 +1034,7 @@ static const char *ccname[16] = {
 #define	FPU_OP_C	8
 #define	FPU_OP_ABS	9
 #define	FPU_OP_NEG	10
+#define	FPU_OP_TRUNC	11
 /*  TODO: CEIL.L, CEIL.W, FLOOR.L, FLOOR.W, RECIP, ROUND.L, ROUND.W, RSQRT  */
 
 
@@ -1061,8 +1062,8 @@ static void fpu_store_float_value(int fr_flag, struct mips_coproc *cp, int fd,
 
 			if (cp->reg[fd] & 0x80000000ULL)
 				cp->reg[fd] |= 0xffffffff00000000ULL;
-			if (cp->reg[fd+1] & 0x80000000ULL)
-				cp->reg[fd+1] |= 0xffffffff00000000ULL;
+			if (cp->reg[(fd+1) & 31] & 0x80000000ULL)
+				cp->reg[(fd+1) & 31] |= 0xffffffff00000000ULL;
 		}
 	} else {
 		cp->reg[fd] = r & 0xffffffffULL;
@@ -1093,6 +1094,7 @@ static int fpu_op(struct cpu *cpu, struct mips_coproc *cp, int op, int fmt,
 	int fr = cpu->cd.mips.coproc[0]->reg[COP0_STATUS] & STATUS_FR ? 1 : 0;
 
 	// printf("op %x (fmt %i):\n", op, fmt);
+	memset(float_value, 0, sizeof(float_value));
 
 	if (fs >= 0) {
 		fs_v = cp->reg[fs];
@@ -1140,14 +1142,14 @@ static int fpu_op(struct cpu *cpu, struct mips_coproc *cp, int op, int fmt,
 		break;
 	case FPU_OP_DIV:
 		nan = float_value[0].nan || float_value[1].nan;
-		if (fabs(float_value[1].f) > 0.00000000001)
+		if (fabs(float_value[1].f) != 0.0)
 			nf = float_value[0].f / float_value[1].f;
 		else {
 			fatal("DIV by zero !!!! TODO\n");
 			nf = 0.0;	/*  TODO  */
 			nan = 1;
 			// mips_cpu_exception(cpu, EXCEPTION_FPE, 0, 0, 1, 0, 0, 0);
-			return 0;
+			// return 0;
 		}
 		/*  debug("  div: %f / %f = %f\n",
 		    float_value[0].f, float_value[1].f, nf);  */
@@ -1255,6 +1257,10 @@ case 15:return !(float_value[0].f > float_value[1].f);	/*  Not greater than  */
 			fatal("fpu_op(): unimplemented condition "
 			    "code %i. see cpu_mips_coproc.c\n", cond);
 		}
+		break;
+	case FPU_OP_TRUNC:
+		nf = trunc(float_value[0].f);
+		fpu_store_float_value(fr, cp, fd, nf, output_fmt, float_value[0].nan);
 		break;
 	default:
 		fatal("fpu_op(): unimplemented op %i\n", op);
@@ -1413,9 +1419,7 @@ static int fpu_function(struct cpu *cpu, struct mips_coproc *cp,
 		if (unassemble_only)
 			return 1;
 
-		/*  TODO: not CVT?  */
-
-		fpu_op(cpu, cp, FPU_OP_CVT, fmt, -1, fs, fd, -1, COP1_FMT_L);
+		fpu_op(cpu, cp, FPU_OP_TRUNC, fmt, -1, fs, fd, -1, COP1_FMT_L);
 		return 1;
 	}
 
@@ -1426,9 +1430,7 @@ static int fpu_function(struct cpu *cpu, struct mips_coproc *cp,
 		if (unassemble_only)
 			return 1;
 
-		/*  TODO: not CVT?  */
-
-		fpu_op(cpu, cp, FPU_OP_CVT, fmt, -1, fs, fd, -1, COP1_FMT_W);
+		fpu_op(cpu, cp, FPU_OP_TRUNC, fmt, -1, fs, fd, -1, COP1_FMT_W);
 		return 1;
 	}
 

@@ -26,6 +26,11 @@
  *
  *
  *  COMMENT: ECOFF file support
+ *
+ *  Loads ECOFF files into emulated memory.
+ *  Also there's a hack to allow COFF 88K BCS files to load. (These have
+ *  slightly smaller main and section headers.)
+ *  TODO: Separate the COFF loader from the ECOFF code.
  */
 
 /*  Note: Included from file.c.  */
@@ -78,6 +83,7 @@ static void file_load_ecoff(struct machine *m, struct memory *mem,
 	int nsymbols = 0;
 	int relocated = 0;
 	uint32_t relocationOffset = 0; // TODO: separate for text and data?
+	bool m88k_coff = false;
 
 	f = fopen(filename, "r");
 	if (f == NULL) {
@@ -133,6 +139,12 @@ static void file_load_ecoff(struct machine *m, struct memory *mem,
 		format_name = "MIPS3 LE";
 		encoding = ELFDATA2LSB;
 		break;
+	case 0x6d01:
+		format_name = "ugly hack for M88K BCS COFF";
+		encoding = ELFDATA2MSB;
+		m88k_coff = true;
+		fseek(f, 0x30, SEEK_SET);
+		break;
 	default:
 		fprintf(stderr, "%s: unimplemented ECOFF format, magic = "
 		    "0x%04x\n", filename, (int)f_magic);
@@ -156,13 +168,18 @@ static void file_load_ecoff(struct machine *m, struct memory *mem,
 	unencode(a_tstart, &exechdr.a.text_start, uint32_t);
 	unencode(a_dstart, &exechdr.a.data_start, uint32_t);
 	unencode(a_bstart, &exechdr.a.bss_start,  uint32_t);
-	debug("text @ 0x%08x, data @ 0x%08x, bss @ 0x%08x\n",
-	    (int)a_tstart, (int)a_dstart, (int)a_bstart);
+	if (m88k_coff)
+		debug("text @ 0x%08x, data @ 0x%08x\n",
+		    (int)a_tstart, (int)a_dstart);
+	else
+		debug("text @ 0x%08x, data @ 0x%08x, bss @ 0x%08x\n",
+		    (int)a_tstart, (int)a_dstart, (int)a_bstart);
 
 	unencode(a_entry, &exechdr.a.entry,    uint32_t);
 	unencode(a_gp,    &exechdr.a.gp_value, uint32_t);
 	debug("entrypoint 0x%08x, gp = 0x%08x\n",
 	    (int)a_entry, (int)a_gp);
+
 
 	/*
 	 *  Special hack for a MACH/pmax kernel, I don't know how applicable
@@ -198,7 +215,11 @@ static void file_load_ecoff(struct machine *m, struct memory *mem,
 		uint64_t s_paddr, s_vaddr;
 
 		/*  Read a section header:  */
-		fseek(f, sectionHeadersPos + sizeof(scnhdr) * secn, SEEK_SET);
+		if (m88k_coff)
+			fseek(f, sectionHeadersPos + 0x2c * secn, SEEK_SET);
+		else
+			fseek(f, sectionHeadersPos + sizeof(scnhdr) * secn, SEEK_SET);
+
 		len = fread(&scnhdr, 1, sizeof(scnhdr), f);
 		if (len != sizeof(scnhdr)) {
 			fprintf(stderr, "%s: incomplete section "
@@ -434,7 +455,11 @@ skip_normal_coff_symbols:
 		uint64_t s_paddr, s_vaddr;
 
 		/*  Read a section header:  */
-		fseek(f, sectionHeadersPos + sizeof(scnhdr) * secn, SEEK_SET);
+		if (m88k_coff)
+			fseek(f, sectionHeadersPos + 0x2c * secn, SEEK_SET);
+		else
+			fseek(f, sectionHeadersPos + sizeof(scnhdr) * secn, SEEK_SET);
+
 		len = fread(&scnhdr, 1, sizeof(scnhdr), f);
 		if (len != sizeof(scnhdr)) {
 			fprintf(stderr, "%s: incomplete section "
@@ -454,6 +479,10 @@ skip_normal_coff_symbols:
 
 		s_vaddr += relocationOffset;
 		end_addr = s_vaddr + s_size;
+
+		/*  Hack for 88K BCS COFF's ".bss" section:  */
+		if (m88k_coff && strncmp(scnhdr.s_name, ".bss", 5) == 0)
+			s_flags |= 0x02;
 
 		/*  Loadable? Then load the section:  */
 		if (s_scnptr != 0 && s_size != 0 &&
@@ -608,7 +637,9 @@ skip_normal_coff_symbols:
 		free(extsyms);
 
 	*entrypointp = a_entry;
-	*gpp = a_gp;
+	if (gpp != NULL)
+		*gpp = a_gp;
+
 	m->file_loaded_end_addr = end_addr;
 
 	if (program_byte_order != -1)

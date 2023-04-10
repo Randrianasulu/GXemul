@@ -318,6 +318,9 @@ void dreamcast_emul(struct cpu *cpu)
 			case 4:	/*  GDROM_CHECK_DRIVE  */
 				/*  TODO: Return status words  */
 				break;
+			case 8:	/*  GDROM_ABORT_COMMAND  */
+				/*  TODO: Return status words  */
+				break;
 			default:debugmsg(SUBSYS_PROMEMUL, "dreamcast", VERBOSITY_ERROR, "GDROM: Unimplemented r7=%i", r7);
 				goto bad;
 			}

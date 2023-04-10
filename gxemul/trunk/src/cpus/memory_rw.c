@@ -237,8 +237,11 @@ not just the device in question.
 					    0, vaddr, 0, 0, 0, 0);
 #endif
 #ifdef MEM_M88K
-					cpu->cd.m88k.cmmu[1]->reg[CMMU_PFSR] = CMMU_PFSR_BERROR << 16;
-					cpu->cd.m88k.cmmu[1]->reg[CMMU_PFAR] = orig_paddr;
+					struct m8820x_cmmu *cmmu = cpu->cd.m88k.cmmu[cache == CACHE_INSTRUCTION ? 0 : 1];
+					if (cmmu != NULL) {
+						cmmu->reg[CMMU_PFSR] = CMMU_PFSR_BERROR << 16;
+						cmmu->reg[CMMU_PFAR] = orig_paddr;
+					}
 					m88k_exception(cpu, cache == CACHE_INSTRUCTION
 					    ? M88K_EXCEPTION_INSTRUCTION_ACCESS
 					    : M88K_EXCEPTION_DATA_ACCESS, 0);
@@ -297,7 +300,7 @@ not just the device in question.
 		{
 			if (paddr >= mem->physical_max && !no_exceptions)
 				memory_warn_about_unimplemented_addr
-				    (cpu, mem, writeflag, paddr, len);
+				    (cpu, mem, writeflag, paddr, len, data);
 
 			if (writeflag == MEM_READ) {
 				/*  Return all zeroes? (Or 0xff? TODO)  */
@@ -327,8 +330,21 @@ not just the device in question.
 #endif
 #endif  /*  MEM_MIPS  */
 #ifdef MEM_M88K
-			cpu->cd.m88k.cmmu[1]->reg[CMMU_PFSR] = CMMU_PFSR_BERROR << 16;
-			cpu->cd.m88k.cmmu[1]->reg[CMMU_PFAR] = paddr;
+			struct m8820x_cmmu *cmmu = cpu->cd.m88k.cmmu[cache == CACHE_INSTRUCTION ? 0 : 1];
+			if (cmmu != NULL) {
+				cmmu->reg[CMMU_PFSR] = CMMU_PFSR_BERROR << 16;
+				cmmu->reg[CMMU_PFAR] = paddr;
+			}
+			
+			// NOTE: It would be correct to cause exceptions here
+			// for any unimplemented address, but it is a common
+			// situation that some device in some machine is not
+			// yet implemented, so this is commented out. If
+			// exceptions are required, an alternative is to add
+			// a DEV_RAM_FAIL device for the probed memory range.
+			// m88k_exception(cpu, cache == CACHE_INSTRUCTION
+			//     ? M88K_EXCEPTION_INSTRUCTION_ACCESS
+			//     : M88K_EXCEPTION_DATA_ACCESS, 0);
 #endif
 
 			/*  Hm? Shouldn't there be a DBE exception for

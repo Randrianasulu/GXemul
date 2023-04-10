@@ -551,11 +551,14 @@ unsigned char *memory_paddr_to_hostaddr(struct memory *mem,
  *  is accessed.
  */
 void memory_warn_about_unimplemented_addr(struct cpu *cpu, struct memory *mem,
-	int writeflag, uint64_t paddr, size_t len)
+	int writeflag, uint64_t paddr, size_t len, const uint8_t* data)
 {
 	/*
 	 *  HACK: This allows guest OS kernels to probe memory a few KBs past
 	 *  the end of memory, without giving too many warnings.
+	 *
+	 *  TODO: Remove this margin, or rather make it per-machine configurable
+	 *  so that e.g. it is 0x40000 on DECstations but 0 on most machines!
 	 */
 	if (paddr < mem->physical_max + 0x40000)
 		return;
@@ -563,6 +566,16 @@ void memory_warn_about_unimplemented_addr(struct cpu *cpu, struct memory *mem,
 	int verbosity = VERBOSITY_WARNING;
 	if (!ENOUGH_VERBOSITY(SUBSYS_MEMORY, verbosity))
 		return;
+
+	const size_t maxdatastrlen = 8;
+	char datastr[maxdatastrlen*5 + 10];
+	memset(datastr, 0, sizeof(datastr));
+	if (writeflag) {
+		for (size_t i = 0; i < len && i < maxdatastrlen; ++i)
+			snprintf(datastr + i*5, sizeof(datastr) - i*3, "0x%02x ", data[i]);
+		if (len > maxdatastrlen)
+			snprintf(datastr + maxdatastrlen*5, sizeof(datastr) - maxdatastrlen*5, "... ");
+	}
 
 	uint64_t offset;
 	char* symbol = get_symbol_name(&cpu->machine->symbol_context, cpu->pc, &offset);
@@ -572,10 +585,12 @@ void memory_warn_about_unimplemented_addr(struct cpu *cpu, struct memory *mem,
 		debugmsg_cpu(cpu, SUBSYS_MEMORY,
 		    writeflag ? "WRITE" : "READ",
 		    verbosity, "%s non-existant "
-			"paddr=0x%08" PRIx32 " len=%i pc=0x%08" PRIx32 " %s%s%s%s",
+			"paddr=0x%08" PRIx32 " len=%i %s%spc=0x%08" PRIx32 " %s%s%s%s",
 		    writeflag ? "to" : "from",
 		    (uint32_t) paddr,
 		    len,
+		    writeflag ? "data=" : "",
+		    datastr,
 		    (uint32_t) cpu->pc,
 		    color_normal_ptr(),
 		    symbol ? "<" : "",
@@ -585,10 +600,12 @@ void memory_warn_about_unimplemented_addr(struct cpu *cpu, struct memory *mem,
 		debugmsg_cpu(cpu, SUBSYS_MEMORY,
 		    writeflag ? "WRITE" : "READ",
 		    verbosity, "%s non-existant "
-			"paddr=0x%016" PRIx64 " len=%i pc=0x%016" PRIx64 " %s%s%s",
+			"paddr=0x%016" PRIx64 " len=%i %s%spc=0x%016" PRIx64 " %s%s%s",
 		    writeflag ? "to" : "from",
 		    (uint64_t) paddr,
 		    len,
+		    writeflag ? "data=" : "",
+		    datastr,
 		    (uint64_t) cpu->pc,
 		    color_normal_ptr(),
 		    symbol ? "<" : "",

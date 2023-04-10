@@ -293,6 +293,11 @@ void mvmeprom_init(struct machine *machine);
 int mvmeprom_emul(struct cpu *cpu);
 
 
+/*  ncd88kprom.c:  */
+void ncd88kprom_init(struct machine *machine);
+int ncd88kprom_emul(struct cpu *cpu);
+
+
 /*  ps2_bios.c:  */
 int playstation2_sifbios_emul(struct cpu *cpu);
 

@@ -234,6 +234,7 @@ struct machine {
 #define	MACHINE_TESTM88K	7001
 #define	MACHINE_MVME88K		7002
 #define	MACHINE_LUNA88K		7003
+#define	MACHINE_NCD88K		7004
 
 /*  i960:  */
 #define	MACHINE_BAREI960	8000

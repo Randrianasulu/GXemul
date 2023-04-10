@@ -68,7 +68,7 @@ MACHINE_SETUP(alpha)
 	case ST_DEC_3000_300:
 		machine->machine_name = strdup("DEC 3000/300");
 		machine->main_console_handle = (size_t)device_add(machine,
-		    "z8530 addr=0x1b0200000 irq=0 addr_mult=4");
+		    "z8530 addr=0x1b0200000 irq=machine[0].cpu[0] addr_mult=4");
 		break;
 
 	case ST_EB164:
@@ -195,6 +195,12 @@ MACHINE_SETUP(alpha)
 	store_buf(cpu, MEMDAT_ADDR, (char *)&mddt, sizeof(struct mddt));
 	store_buf(cpu, PCS_ADDR, (char *)pcs, sizeof(struct pcs) *
 	    machine->ncpus);
+
+	/*  Set up dummy kentry pointers to something which crashes
+	    the machine:  */
+	store_32bit_word(cpu, 0x10010, 0x3fffffc);
+	for (i=0; i<N_ALPHA_KENTRY; i++)
+		cpu->cd.alpha.kentry[i] = 0x10010;
 
 	free(pcs);
 }

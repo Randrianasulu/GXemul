@@ -125,7 +125,8 @@ int m88k_translate_v2p(struct cpu *cpu, uint64_t vaddr64,
 
 
 	/*
-	 *  Is the CMMU not yet initialized? Then return physical = virtual.
+	 *  Is the CMMU not yet initialized, or not present?
+	 *  Then return physical = virtual.
 	 */
 	*return_paddr = vaddr;
 	if (cmmu == NULL)

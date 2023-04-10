@@ -18,6 +18,7 @@ machine_luna88k.c  LUNA88K machine
 machine_macppc.c  Generic PowerPC-based Macintosh machines
 machine_mvme88k.c  MVME88K machines (MVME187)
 machine_mvmeppc.c  MVMEPPC machines
+machine_ncd88k.c  NCD 88K X-terminal
 machine_netwinder.c  NetWinder
 machine_playstation2.c  Sony PlayStation 2
 machine_pmax.c  Digital DECstation ("PMAX") machines

@@ -298,6 +298,14 @@ void file_load(struct machine *machine, struct memory *mem,
 		goto ret;
 	}
 
+	if (buf[0]==0x01 && buf[1]==0x6d && buf[2]==0x00 && buf[3]==0x03) {
+		/*  M88K BCS ("Binary Compatibility Standard") coff.  */
+		/*  (NCD X-terminal (Xncd19c) uses this.)  */
+		file_load_ecoff(machine, mem, filename, entrypointp,
+		    arch, NULL, byte_orderp);
+		goto ret;
+	}
+
 	/*  Is it a Motorola SREC file?  */
 	if ((buf[0]=='S' && buf[1]>='0' && buf[1]<='9')) {
 		file_load_srec(machine, mem, filename, entrypointp);

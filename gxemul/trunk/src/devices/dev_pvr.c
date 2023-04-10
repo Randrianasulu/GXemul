@@ -1189,10 +1189,10 @@ void pvr_render(struct cpu *cpu, struct pvr_data *d)
 				fatal("dcalcexact %s\n", dcalcexact ? "TRUE" : "false");
 			}
 
-			if (!zwrite) {
-				fatal("pvr: no zwrite? not implemented yet.\n");
-				exit(1);
-			}
+			//if (!zwrite) {
+			//	fatal("pvr: no zwrite? not implemented yet.\n");
+			//	exit(1);
+			//}
 
 			// For now, trust texture and ignore texture1.
 			// if (texture != texture1) {

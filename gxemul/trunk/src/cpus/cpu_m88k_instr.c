@@ -692,6 +692,22 @@ X(add)
 		reg(ic->arg[0]) = d;
 	}
 }
+X(sub)
+{
+	uint64_t s1 = (int32_t) reg(ic->arg[1]);
+	uint64_t s2 = (int32_t) reg(ic->arg[2]);
+	uint64_t d = s1 - s2;
+	uint64_t dx = (int32_t) d;
+
+	/*  "If the results cannot be reported as a signed 32-bit integer,
+	    an integer overflow exception occurs."  */
+	if (d != dx) {
+		SYNCH_PC;
+		m88k_exception(cpu, M88K_EXCEPTION_INTEGER_OVERFLOW, 0);
+	} else {
+		reg(ic->arg[0]) = d;
+	}
+}
 X(mul)
 {
 	if (cpu->cd.m88k.cr[M88K_CR_PSR] & M88K_PSR_SFD1) {
@@ -1789,12 +1805,15 @@ X(xmem_slow)
  */
 X(prom_call)
 {
+	SYNCH_PC;
+
 	/*  If executed from user mode, then cause an exception:  */
 	if (!(cpu->cd.m88k.cr[M88K_CR_PSR] & M88K_PSR_MODE)) {
-		SYNCH_PC;
 		m88k_exception(cpu, M88K_EXCEPTION_UNIMPLEMENTED_OPCODE, 0);
 		return;
 	}
+
+	cpu->pc += 4;
 
 	switch (cpu->machine->machine_type) {
 
@@ -1806,11 +1825,17 @@ X(prom_call)
 		mvmeprom_emul(cpu);
 		break;
 
+	case MACHINE_NCD88K:
+		ncd88kprom_emul(cpu);
+		break;
+
 	default:debugmsg_cpu(cpu, SUBSYS_CPU, "m88k", VERBOSITY_ERROR,
 		    "prom_call: unimplemented machine type");
 		cpu->running = false;
 		BREAK_DYNTRANS_CHECK(cpu);
 	}
+
+	quick_pc_to_pointers(cpu);
 
 	if (!cpu->running) {
 		cpu->n_translated_instrs --;
@@ -2017,6 +2042,7 @@ X(byte_fill_loop)
 	cpu->cd.m88k.next_ic = &ic[4];
 }
 
+
 /*
  *  word_fill_loop:
  *
@@ -2092,6 +2118,69 @@ X(word_fill_loop)
 	reg(ic[3].arg[0]) += nr_of_bytes_to_fill;
 	cpu->n_translated_instrs += nr_of_bytes_to_fill;
 	cpu->cd.m88k.next_ic = &ic[4];
+}
+
+
+/*
+ *  fourword_copy_loop:
+ *
+ *	s00111110: 7d440010        cmp	r10,r4,16
+ *	s00111114: d94a0028        bb1	10,r10,0x001111b4	; <f_byte_copy>
+ *	s00111118: 14c30000        ld	r6,r3,0x0	; [<rs_buf0>]
+ *	s0011111c: 14e30004        ld	r7,r3,0x4	; [<rs_buf0+0x4>]
+ *	s00111120: 15030008        ld	r8,r3,0x8	; [<rs_buf0+0x8>]
+ *	s00111124: 1523000c        ld	r9,r3,0xc	; [<rs_buf0+0xc>]
+ *	s00111128: 24c20000        st	r6,r2,0x0	; [<rs_buf>] = 0x00000000
+ *	s0011112c: 24e20004        st	r7,r2,0x4	; [<rs_buf+0x4>] = 0x00000000
+ *	s00111130: 25020008        st	r8,r2,0x8	; [<rs_buf+0x8>] = 0x00000000
+ *	s00111134: 2522000c        st	r9,r2,0xc	; [<rs_buf+0xc>] = 0x00000000
+ *	s00111138: 60630010        addu	r3,r3,16
+ *	s0011113c: 60420010        addu	r2,r2,16
+ *	s00111140: c7fffff4        br.n	0x00111110	; <f_word_copy>
+ *	s00111144: 64840010 (d)    subu	r4,r4,16
+ */
+X(fourword_copy_loop)
+{
+	uint32_t rC = reg(ic[13].arg[0]);
+	uint32_t rS = reg(ic[2].arg[1]);
+	uint32_t rD = reg(ic[6].arg[1]);
+
+	// printf("rC = 0x%08x\n", rC);
+	// printf("rS = 0x%08x\n", rS);
+	// printf("rD = 0x%08x\n", rD);
+
+	uint8_t *src_page = cpu->cd.m88k.host_load[rS >> 12];
+	uint8_t *dst_page = cpu->cd.m88k.host_store[rD >> 12];
+
+	int src_ofs = rS & 0xfff;
+	int dst_ofs = rD & 0xfff;
+
+	// Fallback:
+	if (src_page == NULL || dst_page == NULL ||
+	    rS & 3 || rD & 3 || rC < 16 ||
+	    src_ofs > 0xff0 || dst_ofs > 0xff0) {
+		// printf("fallback\n");
+		instr(cmp_imm)(cpu, ic);
+		return;
+	}
+
+	// printf("no fallback\n");
+	size_t len_to_copy = rC;
+
+	if (src_ofs + len_to_copy >= 0x1000 || dst_ofs + len_to_copy >= 0x1000) {
+		uint32_t max_src_len = 0x1000 - src_ofs;
+		uint32_t max_dst_len = 0x1000 - dst_ofs;
+
+		len_to_copy = max_src_len < max_dst_len ? max_src_len : max_dst_len;
+	}
+
+	memcpy(dst_page + dst_ofs, src_page + src_ofs, len_to_copy);
+
+	reg(ic[2].arg[1]) += len_to_copy;
+	reg(ic[6].arg[1]) += len_to_copy;
+	reg(ic[13].arg[1]) -= len_to_copy;
+	cpu->n_translated_instrs += (len_to_copy/16 * 14) - 1;
+	cpu->cd.m88k.next_ic = &ic[0];
 }
 
 
@@ -2181,7 +2270,7 @@ X(end_of_page2)
 
 
 /*
- *  Loop detection:
+ *  Loop detection ending in addu:
  *
  *  s001af90c: 65080001        subu	rX,rX,1
  *  s001af910: f4c02407        st	rZ,r0,rY    or    rZ,rY,r0
@@ -2240,6 +2329,93 @@ void COMBINE(addu_imm)(struct cpu *cpu, struct m88k_instr_call *ic, int low_addr
 	}
 }
 
+
+/*
+ *  Loop detection ending in subu:
+ *
+ *	<f_word_copy(&rs_buf,&rs_buf0,0x400,&rs_buf,0,0,0,0x998,..)>
+ *	s00111110: 7d440010        cmp	r10,r4,16
+ *	s00111114: d94a0028        bb1	10,r10,0x001111b4	; <f_byte_copy>
+ *	s00111118: 14c30000        ld	r6,r3,0x0	; [<rs_buf0>]
+ *	s0011111c: 14e30004        ld	r7,r3,0x4	; [<rs_buf0+0x4>]
+ *	s00111120: 15030008        ld	r8,r3,0x8	; [<rs_buf0+0x8>]
+ *	s00111124: 1523000c        ld	r9,r3,0xc	; [<rs_buf0+0xc>]
+ *	s00111128: 24c20000        st	r6,r2,0x0	; [<rs_buf>] = 0x00000000
+ *	s0011112c: 24e20004        st	r7,r2,0x4	; [<rs_buf+0x4>] = 0x00000000
+ *	s00111130: 25020008        st	r8,r2,0x8	; [<rs_buf+0x8>] = 0x00000000
+ *	s00111134: 2522000c        st	r9,r2,0xc	; [<rs_buf+0xc>] = 0x00000000
+ *	s00111138: 60630010        addu	r3,r3,16
+ *	s0011113c: 60420010        addu	r2,r2,16
+ *	s00111140: c7fffff4        br.n	0x00111110	; <f_word_copy>
+ *	s00111144: 64840010 (d)    subu	r4,r4,16
+ */
+void COMBINE(subu_imm)(struct cpu *cpu, struct m88k_instr_call *ic, int low_addr)
+{
+	// TODO: Not yet.
+	return;
+
+	int n_back = (low_addr >> M88K_INSTR_ALIGNMENT_SHIFT)
+	    & (M88K_IC_ENTRIES_PER_PAGE-1);
+	if (n_back < 13)
+		return;
+
+	// Two registers are pointers (r3 = source, r2 = destination).
+	// One register is remaining byte count (r4).
+	if (ic[-13].f == instr(cmp_imm) &&
+	    ic[-13].arg[2] == 16 &&
+
+	    ic[-11].f == instr(ld_u_4_be) &&
+	    ic[-11].arg[0] == ic[-7].arg[0] &&
+	    ic[-11].arg[2] == 0 &&
+
+	    ic[-10].f == instr(ld_u_4_be) &&
+	    ic[-10].arg[0] == ic[-6].arg[0] &&
+	    ic[-10].arg[2] == 4 &&
+
+	    ic[-9].f == instr(ld_u_4_be) &&
+	    ic[-9].arg[0] == ic[-5].arg[0] &&
+	    ic[-9].arg[2] == 8 &&
+
+	    ic[-8].f == instr(ld_u_4_be) &&
+	    ic[-8].arg[0] == ic[-4].arg[0] &&
+	    ic[-8].arg[2] == 12 &&
+
+	    ic[-7].f == instr(st_4_be) &&
+	    ic[-7].arg[2] == 0 &&
+
+	    ic[-6].f == instr(st_4_be) &&
+	    ic[-6].arg[2] == 4 &&
+
+	    ic[-5].f == instr(st_4_be) &&
+	    ic[-5].arg[2] == 8 &&
+
+	    ic[-4].f == instr(st_4_be) &&
+	    ic[-4].arg[2] == 12 &&
+
+	    ic[-3].f == instr(addu_imm) &&
+	    ic[-3].arg[0] == ic[-3].arg[1] &&
+	    ic[-3].arg[2] == 16 &&
+	    ic[-3].arg[0] != ic[-2].arg[0] &&
+	    ic[-3].arg[0] != ic[0].arg[0] &&
+
+	    ic[-2].f == instr(addu_imm) &&
+	    ic[-2].arg[0] == ic[-2].arg[1] &&
+	    ic[-2].arg[2] == 16 &&
+	    ic[-2].arg[0] != ic[0].arg[0] &&
+
+	    ic[-1].f == instr(br_n) &&
+	    ic[-1].arg[1] == (size_t) low_addr - 13 * 4 &&
+
+	    ic[0].f == instr(subu_imm) &&
+	    ic[0].arg[0] == ic[0].arg[1] &&
+	    ic[0].arg[2] == 16 &&
+	    ic[0].arg[0] != (size_t) &cpu->cd.m88k.r[M88K_ZERO_REG]) {
+		debugmsg_cpu(cpu, SUBSYS_CPU, "instruction combination", VERBOSITY_WARNING,
+		    "fourword_copy_loop detected, pc = 0x%x", (int)cpu->pc);
+		ic[-13].f = instr(fourword_copy_loop);
+		return;
+	}
+}
 
 
 /*
@@ -2523,6 +2699,9 @@ X(to_be_translated)
 
 		if (op26 == 0x18 && d != M88K_ZERO_REG)
 			cpu->cd.m88k.combination_check = COMBINE(addu_imm);
+
+		if (op26 == 0x19 && d != M88K_ZERO_REG)
+			cpu->cd.m88k.combination_check = COMBINE(subu_imm);
 
 		if (d == M88K_ZERO_REG)
 			ic->f = instr(nop);
@@ -3020,6 +3199,7 @@ X(to_be_translated)
 		case 0x68:	/*  divu   */
 		case 0x6c:	/*  mul    */
 		case 0x70:	/*  add    */
+		case 0x74:	/*  sub    */
 		case 0x78:	/*  div    */
 		case 0x7c:	/*  cmp    */
 		case 0x80:	/*  clr    */
@@ -3050,6 +3230,7 @@ X(to_be_translated)
 			case 0x68: ic->f = instr(divu);  break;
 			case 0x6c: ic->f = instr(mul);   break;
 			case 0x70: ic->f = instr(add);   break;
+			case 0x74: ic->f = instr(sub);   break;
 			case 0x78: ic->f = instr(div);   break;
 			case 0x7c: ic->f = instr(cmp);   break;
 			case 0x80: ic->f = instr(clr);   break;

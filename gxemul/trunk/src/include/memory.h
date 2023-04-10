@@ -182,7 +182,7 @@ void store_pointer_and_advance(struct cpu *cpu, uint64_t *addrp,
         uint64_t data, int flag64);
 
 void memory_warn_about_unimplemented_addr(struct cpu *cpu, struct memory *mem,
-	int writeflag, uint64_t paddr, size_t len);
+	int writeflag, uint64_t paddr, size_t len, const uint8_t* data);
 
 
 #endif	/*  MEMORY_H  */
